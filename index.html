@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Story Bank</title>
+<meta name="theme-color" content="#161616">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Story Bank">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F6F1E7;--card:#FFFFFF;--ink:#1C1A17;--muted:#5E5A52;--line:#E4DDD0;--accent:#C8431F;--accent-ink:#FFFFFF;--chip:#EFE8DA;--ok:#2F6B3A;--ok-bg:#E3EFE0;--warn:#8A5A00;--warn-bg:#F7EBCF;--thread:#E4572E;--focus:#1F5FBF}
+:root[data-theme="night"]{--bg:#141413;--card:#1E1D1B;--ink:#F1ECE2;--muted:#B3AC9F;--line:#34312C;--accent:#F07A55;--accent-ink:#161616;--chip:#2A2825;--ok:#9AD19F;--ok-bg:#1F3022;--warn:#F2C46B;--warn-bg:#3A2E12;--thread:#F07A55;--focus:#8DB4FF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55}
+a{color:var(--accent)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input[type=text],input[type=password],input[type=search],textarea,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:88px;resize:vertical}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600}
+.brand img{width:34px;height:34px;border-radius:8px;box-shadow:0 0 0 1px var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+nav button{border:0;background:none;padding:8px 12px}
+nav button[aria-current="page"]{background:var(--chip);color:var(--ink)}
+.count{font-size:12px;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 7px;margin-left:4px}
+.sync{font-size:13px;color:var(--muted);white-space:nowrap}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:34px;margin:6px 0 8px}
+h2{font-size:24px;margin:28px 0 10px}
+h3{font-size:19px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.badge{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--chip);color:var(--ink)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.anti{background:var(--ink);color:var(--bg)}
+.logline{font-family:Fraunces,Georgia,serif;font-size:19px;color:var(--muted);margin:0 0 18px}
+.reading{font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.7;max-width:68ch}
+.reading p{margin:0 0 1em}
+details.part{border-top:1px solid var(--line);padding:6px 0}
+details.part>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:48px;padding:6px 0}
+details.part>summary::-webkit-details-marker{display:none}
+details.part>summary::before{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.part[open]>summary::before{transform:rotate(45deg)}
+.plabel{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sources{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin:8px 0 14px;max-width:72ch}
+.sources p{margin:0 0 .5em}
+.take{margin-left:auto;font-size:14px;min-height:36px;padding:4px 10px}
+.feedback{margin-top:22px;border-top:2px solid var(--ink);padding-top:18px;display:grid;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{font-size:14px;color:var(--muted);min-width:96px}
+.nav2{display:flex;justify-content:space-between;gap:8px;margin-top:20px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tablewrap{overflow-x:auto}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start;text-align:left;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);width:100%}
+.item .t{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600}
+.item .s{color:var(--muted);font-size:15px;grid-column:1/-1}
+.filters{display:grid;gap:10px;margin:8px 0 18px}
+.chip{min-height:36px;padding:4px 12px;border-radius:999px;font-size:14px}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+.notice{background:var(--warn-bg);color:var(--warn);padding:12px 16px;border-radius:12px;margin-bottom:16px;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+article.card{max-width:860px}
+.nav2{max-width:860px}
+@media (max-width:760px){.bar{gap:8px 12px}.brand{order:1}#theme{order:2;margin-left:auto}.sync{order:3;width:auto;font-size:12px}nav{order:4;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;margin:0 -8px;padding-bottom:2px}nav button{white-space:nowrap}}
+@media (max-width:640px){h1{font-size:28px}.card{padding:18px}.reading{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="bar">
+<button class="brand" id="home" type="button" aria-label="Story Bank home"><img src="icons/icon-180.png" alt="">Story Bank</button>
+<nav aria-label="Main">
+<button type="button" data-view="review">To review<span class="count" id="c-review" hidden></span></button>
+<button type="button" data-view="library">Library</button>
+<button type="button" data-view="takeaway">Takeaway<span class="count" id="c-basket" hidden></span></button>
+<button type="button" data-view="export">Export</button>
+<button type="button" data-view="settings">Settings</button>
+</nav>
+<span class="sync" id="sync" role="status" aria-live="polite"></span>
+<button type="button" id="theme" aria-label="Switch to night mode">Night</button>
+</div>
+</header>
+<main id="main" tabindex="-1"></main>
+<script>
+"use strict";
+const VERSION = "1.0.0";
+const LS = { cfg: "sb-config", basket: "sb-basket", pending: "sb-pending", local: "sb-local", theme: "sb-theme" };
+const REACTIONS = [["keep","Keep"],["essay","Essay potential"],["revisit","Revisit"],["no","Not for me"]];
+const SOURCE_NAMES = { reader: "Reader", readwise: "Readwise", obits: "Obits", screenlog: "Screen Log", external: "External" };
+const S = { cfg: null, mode: "none", stories: null, feedback: { schema: "story-bank-feedback/1", items: {} }, fbSha: null, view: "review", id: null, filter: { status: "kept", source: "all", q: "" }, saveTimer: null, saving: false, error: "" };
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function inline(t) {
+  let s = esc(t);
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+(?:\([^\s)]*\))?[^\s)]*)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${a}</a>`);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  return s;
+}
+function md(t) {
+  return String(t || "").trim().split(/\n\s*\n/).map(b => {
+    const lines = b.split("\n");
+    if (lines.every(l => /^\s*- /.test(l))) return "<ul>" + lines.map(l => "<li>" + inline(l.replace(/^\s*- /, "")) + "</li>").join("") + "</ul>";
+    return "<p>" + inline(b.replace(/\n/g, " ")) + "</p>";
+  }).join("");
+}
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const now = () => new Date().toISOString();
+
+function b64ToUtf8(b) { const bin = atob(b.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+function utf8ToB64(s) { const bytes = new TextEncoder().encode(s); let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); }
+
+/* ---------- GitHub ---------- */
+function api(path) { const c = S.cfg; return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path}`; }
+function headers(extra) { return Object.assign({ Authorization: "Bearer " + S.cfg.token, "X-GitHub-Api-Version": "2022-11-28", Accept: "application/vnd.github+json" }, extra || {}); }
+async function ghGet(path) {
+  const r = await fetch(api(path) + "?ref=" + encodeURIComponent(S.cfg.branch) + "&t=" + Date.now(), { headers: headers(), cache: "no-store" });
+  if (r.status === 404) return { missing: true };
+  if (!r.ok) throw new Error(`GitHub said ${r.status} for ${path}`);
+  const j = await r.json();
+  let text;
+  if (j.encoding === "base64" && j.content) text = b64ToUtf8(j.content);
+  else {
+    const raw = await fetch(api(path) + "?ref=" + encodeURIComponent(S.cfg.branch), { headers: headers({ Accept: "application/vnd.github.raw+json" }), cache: "no-store" });
+    if (!raw.ok) throw new Error(`GitHub said ${raw.status} for ${path}`);
+    text = await raw.text();
+  }
+  return { sha: j.sha, data: JSON.parse(text) };
+}
+async function ghPut(path, obj, sha, message) {
+  const body = { message, content: utf8ToB64(JSON.stringify(obj, null, 1) + "\n"), branch: S.cfg.branch };
+  if (sha) body.sha = sha;
+  const r = await fetch(api(path), { method: "PUT", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) return { conflict: true };
+  if (!r.ok) throw new Error(`GitHub said ${r.status} when saving`);
+  const j = await r.json();
+  return { sha: j.content.sha };
+}
+
+/* ---------- feedback merge and saving ---------- */
+function mergeFeedback(base, mine) {
+  const out = { schema: "story-bank-feedback/1", updated: now(), items: Object.assign({}, base.items || {}) };
+  for (const [id, it] of Object.entries(mine.items || {})) {
+    const b = out.items[id];
+    if (!b || (it.updated || "") >= (b.updated || "")) out.items[id] = it;
+  }
+  return out;
+}
+function setSync(t) { $("#sync").textContent = t; }
+function queueSave() {
+  save(LS.pending, S.feedback);
+  if (S.mode === "local") { save(LS.local, Object.assign(load(LS.local, {}), { feedback: S.feedback })); setSync("Saved on this device"); return; }
+  if (S.mode !== "github") return;
+  setSync("Saving…");
+  clearTimeout(S.saveTimer);
+  S.saveTimer = setTimeout(flush, 1200);
+}
+async function flush() {
+  if (S.saving) { S.saveTimer = setTimeout(flush, 800); return; }
+  S.saving = true;
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      S.feedback.updated = now();
+      const r = await ghPut("data/feedback.json", S.feedback, S.fbSha, "Story Bank feedback " + S.feedback.updated);
+      if (!r.conflict) { S.fbSha = r.sha; localStorage.removeItem(LS.pending); setSync("Saved"); return; }
+      const latest = await ghGet("data/feedback.json");
+      S.fbSha = latest.missing ? null : latest.sha;
+      S.feedback = mergeFeedback(latest.missing ? { items: {} } : latest.data, S.feedback);
+    }
+    setSync("Not saved: another device kept changing it. Your feedback is kept on this device.");
+  } catch (e) {
+    setSync("Not saved: " + e.message + ". Your feedback is kept on this device and will be retried.");
+  } finally { S.saving = false; }
+}
+
+/* ---------- data access ---------- */
+const pkgs = () => (S.stories && S.stories.packages) || [];
+const fb = id => S.feedback.items[id] || {};
+const isReviewed = id => !!fb(id).reaction;
+const toReview = () => pkgs().filter(p => !isReviewed(p.id));
+function setFb(id, patch) {
+  S.feedback.items[id] = Object.assign({}, fb(id), patch, { updated: now() });
+  queueSave(); counts();
+}
+function basket() { return load(LS.basket, []); }
+function inBasket(pid, key) { return basket().some(b => b.pid === pid && b.key === key); }
+function toggleBasket(pid, key) {
+  let b = basket();
+  b = inBasket(pid, key) ? b.filter(x => !(x.pid === pid && x.key === key)) : b.concat([{ pid, key, added: now() }]);
+  save(LS.basket, b); counts();
+}
+function counts() {
+  const n = toReview().length, cr = $("#c-review");
+  cr.hidden = !n; cr.textContent = n;
+  const m = basket().length, cb = $("#c-basket");
+  cb.hidden = !m; cb.textContent = m;
+}
+function sourcesOf(p) { return Array.from(new Set(p.parts.map(x => x.source))); }
+function verifyBadge(p) {
+  const v = p.verification || {};
+  if (v.level === "full") return `<span class="badge ok">Core sources read in full</span>`;
+  return `<span class="badge warn">Some sources not checked in full</span>`;
+}
+function badges(p) {
+  const s = [];
+  if (p.parts.some(x => x.antilibrary)) s.push(`<span class="badge anti">Anti-library</span>`);
+  for (const src of sourcesOf(p)) s.push(`<span class="badge">${esc(SOURCE_NAMES[src] || src)}</span>`);
+  s.push(verifyBadge(p));
+  s.push(`<span class="badge">${esc(p.id)}</span>`);
+  return s.join("");
+}
+
+/* ---------- views ---------- */
+function go(view, id) {
+  S.view = view; S.id = id || null;
+  document.querySelectorAll("nav button").forEach(b => { if (b.dataset.view === view || (view === "story" && b.dataset.view === "library")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  const m = $("#main");
+  if (!S.stories && S.view !== "settings") { m.innerHTML = viewWelcome(); bind(m); return; }
+  const v = { review: viewReview, library: viewLibrary, takeaway: viewTakeaway, export: viewExport, settings: viewSettings, story: viewStory }[S.view] || viewReview;
+  m.innerHTML = (S.error ? `<div class="notice">${esc(S.error)}</div>` : "") + v();
+  bind(m);
+  counts();
+}
+function viewWelcome() {
+  return `<h1>Story Bank</h1><p class="logline">Your Commonplace Connections stories, for reading, rating and taking away.</p>
+  <div class="card"><p>Connect to your private data repository in Settings, or open a <code>stories.json</code> file from your Story Bank folder to look at it on this device.</p>
+  <div class="row"><button class="primary" type="button" data-go="settings">Open settings</button></div></div>`;
+}
+function partBlock(p, x, open) {
+  const t = inBasket(p.id, x.key);
+  const anti = x.antilibrary ? ` · anti-library${x.reading_progress != null ? " (" + x.reading_progress + "% read)" : ""}` : "";
+  return `<details class="part" ${open ? "open" : ""}><summary><span class="plabel">${esc(x.label)}</span><h3>${esc(x.title)}</h3>
+  <button type="button" class="take" data-take="${esc(p.id)}|${esc(x.key)}" aria-pressed="${t}">${t ? "In takeaway" : "Add to takeaway"}</button></summary>
+  <div class="reading">${md(x.text)}</div>
+  <div class="sources"><p><strong>${esc(SOURCE_NAMES[x.source] || x.source)}${esc(anti)}</strong>${x.ref ? " · " + esc(x.ref) : ""}</p>${x.sources ? md("Sources: " + x.sources) : ""}</div></details>`;
+}
+function textBlock(p, key, label, text) {
+  if (!text) return "";
+  const t = inBasket(p.id, key);
+  return `<details class="part"><summary><span class="plabel">${esc(label)}</span>
+  <button type="button" class="take" data-take="${esc(p.id)}|${esc(key)}" aria-pressed="${t}">${t ? "In takeaway" : "Add to takeaway"}</button></summary><div class="reading">${md(text)}</div></details>`;
+}
+function feedbackBlock(p) {
+  const f = fb(p.id);
+  const best = [["main","Main story"],["a","Companion A"],["b","Companion B"],["connection","Connection"]];
+  return `<section class="feedback" aria-label="Your feedback">
+  <div class="row"><span class="lbl">Reaction</span>${REACTIONS.map(([k, l]) => `<button type="button" data-react="${k}" aria-pressed="${f.reaction === k}">${l}</button>`).join("")}</div>
+  <div class="row"><span class="lbl">Surprise</span>${[1,2,3,4,5].map(n => `<button type="button" data-surprise="${n}" aria-pressed="${f.surprise === n}" aria-label="Surprise ${n} of 5">${n}</button>`).join("")}<span class="muted" style="font-size:14px">1 expected · 5 never saw it coming</span></div>
+  <div class="row"><span class="lbl">Best part</span>${best.map(([k, l]) => `<button type="button" data-best="${k}" aria-pressed="${f.best === k}">${l}</button>`).join("")}</div>
+  <div><label class="lbl" for="note">Why it surprised me, or what to do with it (optional)</label><textarea id="note" data-note>${esc(f.note || "")}</textarea></div>
+  </section>`;
+}
+function packageCard(p) {
+  const st = p.source_status && p.source_status.length ? `<details class="part"><summary><span class="plabel">Source status</span></summary><div class="tablewrap"><table><thead><tr><th>Source</th><th>Used for</th><th>Status</th></tr></thead><tbody>${p.source_status.map(r => `<tr><td>${inline(r.source)}</td><td>${inline(r.used_for)}</td><td>${inline(r.status)}</td></tr>`).join("")}</tbody></table></div></details>` : "";
+  const sc = p.score && p.score.total != null ? `<details class="part"><summary><span class="plabel">Quality score · ${p.score.total}/25</span></summary><div class="tablewrap"><table><tbody>${Object.entries(p.score.criteria || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("")}</tbody></table></div>${p.score.note ? `<div class="sources">${md(p.score.note)}</div>` : ""}${p.verification && p.verification.note ? `<div class="sources"><p>${esc(p.verification.note)}</p></div>` : ""}</details>` : "";
+  const prompts = (p.prompts.titles.length || p.prompts.questions.length) ? `<details class="part"><summary><span class="plabel">For Contemplations &amp; Consumptions</span></summary><div class="reading"><p><strong>Possible titles</strong></p>${md(p.prompts.titles.map(t => "- " + t).join("\n"))}<p><strong>Open questions</strong></p>${md(p.prompts.questions.map(t => "- " + t).join("\n"))}</div></details>` : "";
+  return `<article class="card"><div class="badges">${badges(p)}</div><h1>${esc(p.title)}</h1><p class="logline">${esc(p.logline || "")}</p>
+  ${p.parts.map((x, i) => partBlock(p, x, i === 0)).join("")}
+  ${textBlock(p, "connection", "The commonplace connection", p.connection)}
+  ${textBlock(p, "pushback", "A thought that pushes back", p.pushback)}
+  ${prompts}${sc}${st}
+  ${feedbackBlock(p)}</article>`;
+}
+function viewReview() {
+  const list = toReview();
+  if (!list.length) return `<h1>All caught up</h1><p class="logline">Every package has a reaction. New ones appear here after the next run.</p><div class="row"><button type="button" data-go="library">Open the library</button></div>`;
+  const p = list[0];
+  return `<p class="muted">${list.length} to review · oldest first</p>${packageCard(p)}
+  <div class="nav2"><span></span><button type="button" class="primary" data-next="${esc(p.id)}">Done, next package</button></div>`;
+}
+function viewStory() {
+  const p = pkgs().find(x => x.id === S.id);
+  if (!p) return `<p class="empty">That package isn't in the bank.</p>`;
+  return `<div class="nav2" style="margin:0 0 14px"><button type="button" data-go="library">Back to library</button></div>${packageCard(p)}`;
+}
+function matches(p) {
+  const f = S.filter, r = fb(p.id).reaction;
+  if (f.status === "kept" && !["keep","essay","revisit"].includes(r)) return false;
+  if (["essay","revisit","no","keep"].includes(f.status) && r !== f.status) return false;
+  if (f.status === "unreviewed" && r) return false;
+  if (f.source === "anti" && !p.parts.some(x => x.antilibrary)) return false;
+  if (!["all","anti"].includes(f.source) && !sourcesOf(p).includes(f.source)) return false;
+  if (f.q) {
+    const hay = [p.title, p.logline, p.connection, (p.themes || []).join(" "), (p.people || []).join(" "), fb(p.id).note, ...p.parts.map(x => x.title + " " + x.text)].join(" ").toLowerCase();
+    if (!f.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+function viewLibrary() {
+  const f = S.filter;
+  const st = [["kept","Kept"],["essay","Essay potential"],["revisit","Revisit"],["keep","Keep"],["no","Not for me"],["unreviewed","To review"],["all","All"]];
+  const so = [["all","All sources"],["anti","Anti-library"],["reader","Reader"],["readwise","Readwise"],["obits","Obits"],["screenlog","Screen Log"],["external","External"]];
+  const rows = pkgs().filter(matches).slice().reverse();
+  return `<h1>Library</h1><div class="filters">
+  <div class="row" role="group" aria-label="Status">${st.map(([k, l]) => `<button type="button" class="chip" data-fs="${k}" aria-pressed="${f.status === k}">${l}</button>`).join("")}</div>
+  <div class="row" role="group" aria-label="Source">${so.map(([k, l]) => `<button type="button" class="chip" data-fsrc="${k}" aria-pressed="${f.source === k}">${l}</button>`).join("")}</div>
+  <label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search titles, people, themes, notes" value="${esc(f.q)}"></div>
+  <div class="list">${rows.length ? rows.map(p => { const r = fb(p.id); const rl = (REACTIONS.find(x => x[0] === r.reaction) || [, "To review"])[1];
+    return `<button type="button" class="item" data-open="${esc(p.id)}"><span class="t">${esc(p.title)}</span><span class="badge">${esc(rl)}${r.surprise ? " · surprise " + r.surprise : ""}</span><span class="s">${esc(p.logline || "")}</span><span class="badges" style="grid-column:1/-1;margin:0">${badges(p)}</span></button>`; }).join("") : `<p class="empty">Nothing matches these filters.</p>`}</div>`;
+}
+function partFor(pid, key) {
+  const p = pkgs().find(x => x.id === pid); if (!p) return null;
+  if (key === "connection") return { p, title: "The commonplace connection", text: p.connection, sources: "" };
+  if (key === "pushback") return { p, title: "A thought that pushes back", text: p.pushback, sources: "" };
+  const x = p.parts.find(y => y.key === key); return x ? { p, title: x.title, text: x.text, sources: x.sources, label: x.label } : null;
+}
+function basketMarkdown() {
+  return basket().map(b => { const x = partFor(b.pid, b.key); if (!x) return ""; return `## ${x.title}\n\n*From ${x.p.title} (${x.p.id})${x.label ? ", " + x.label : ""}*\n\n${x.text}\n${x.sources ? "\n*Sources:* " + x.sources + "\n" : ""}`; }).filter(Boolean).join("\n---\n\n");
+}
+function viewTakeaway() {
+  const b = basket();
+  if (!b.length) return `<h1>Takeaway</h1><p class="logline">Add stories or single companions here with "Add to takeaway", then copy them out for writing.</p>`;
+  return `<h1>Takeaway</h1><p class="muted">${b.length} item${b.length > 1 ? "s" : ""}, kept on this device.</p>
+  <div class="row" style="margin-bottom:16px"><button type="button" class="primary" data-copy>Copy as Markdown</button><button type="button" data-dl="takeaway">Download .md</button><button type="button" data-clear>Empty takeaway</button></div>
+  <div class="list">${b.map(x => { const y = partFor(x.pid, x.key); if (!y) return ""; return `<div class="item"><span class="t">${esc(y.title)}</span><button type="button" class="take" data-take="${esc(x.pid)}|${esc(x.key)}" aria-pressed="true">Remove</button><span class="s">From ${esc(y.p.title)}${y.label ? " · " + esc(y.label) : ""}</span></div>`; }).join("")}</div>`;
+}
+function allMarkdown() {
+  return pkgs().map(p => { const f = fb(p.id);
+    return `# ${p.title}\n\n**ID:** ${p.id} · **Date:** ${p.date}\n**Feedback:** ${f.reaction || "not reviewed"}${f.surprise ? ", surprise " + f.surprise : ""}${f.best ? ", best part " + f.best : ""}${f.note ? "\n**Note:** " + f.note : ""}\n\n` +
+      p.parts.map(x => `## ${x.label}: ${x.title}\n\n${x.text}\n\n*Sources:* ${x.sources}\n`).join("\n") +
+      `\n## The commonplace connection\n\n${p.connection}\n\n## A thought that pushes back\n\n${p.pushback}\n`; }).join("\n---\n\n");
+}
+function viewExport() {
+  return `<h1>Export</h1><p class="logline">Plain files that any model or tool can read. Nothing here is tied to Claude.</p>
+  <div class="grid2">
+  <div class="card"><h3>Stories</h3><p class="muted">Every package, part, source and score.</p><button type="button" data-dl="stories">Download stories.json</button></div>
+  <div class="card"><h3>Feedback</h3><p class="muted">Your reactions, scores and notes, keyed by package ID.</p><button type="button" data-dl="feedback">Download feedback.json</button></div>
+  <div class="card"><h3>Readable copy</h3><p class="muted">The whole bank, with your feedback, as one Markdown file.</p><button type="button" data-dl="markdown">Download story-bank.md</button></div>
+  </div>`;
+}
+function viewSettings() {
+  const c = S.cfg || {};
+  const night = document.documentElement.dataset.theme === "night";
+  return `<h1>Settings</h1>
+  <div class="card"><h3>Private data repository</h3><p class="muted">The token stays in this browser only. Use a fine-grained token limited to this one repository, with Contents read and write.</p>
+  <form id="cfg" class="grid2" autocomplete="off">
+  <div><label for="owner">Owner</label><input type="text" id="owner" value="${esc(c.owner || "olaojo15")}"></div>
+  <div><label for="repo">Repository</label><input type="text" id="repo" value="${esc(c.repo || "story-bank-data")}"></div>
+  <div><label for="branch">Branch</label><input type="text" id="branch" value="${esc(c.branch || "main")}"></div>
+  <div><label for="token">Token</label><input type="password" id="token" value="" placeholder="${c.token ? "Saved on this device" : "Paste your token"}"></div>
+  <div class="row" style="grid-column:1/-1"><button type="submit" class="primary">Connect</button>${c.token ? `<button type="button" data-forget>Forget this device</button>` : ""}</div>
+  </form><p id="cfgmsg" class="muted" role="status"></p></div>
+  <h2>Look at files without connecting</h2>
+  <div class="card"><p class="muted">Open <code>stories.json</code> (and <code>feedback.json</code> if you have one) from your Story Bank folder. Feedback is then kept on this device until you export it.</p>
+  <label for="files" class="sr">Choose files</label><input type="file" id="files" accept="application/json,.json" multiple></div>
+  <h2>Appearance</h2><div class="card"><div class="row"><button type="button" data-toggle-theme>${night ? "Switch to day" : "Switch to night"}</button></div></div>
+  <p class="muted" style="margin-top:20px">Story Bank ${VERSION} · ${S.mode === "github" ? "connected to " + esc(c.owner + "/" + c.repo) : S.mode === "local" ? "using files on this device" : "not connected"}</p>`;
+}
+
+/* ---------- events ---------- */
+function download(name, text, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type || "application/json" })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function bind(m) {
+  m.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  m.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go("story", b.dataset.open));
+  m.querySelectorAll("[data-take]").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const [pid, key] = b.dataset.take.split("|"); toggleBasket(pid, key); const on = inBasket(pid, key); if (S.view === "takeaway") render(); else { b.setAttribute("aria-pressed", on); b.textContent = on ? "In takeaway" : "Add to takeaway"; } });
+  const card = m.querySelector("article.card");
+  const pid = S.view === "story" ? S.id : (toReview()[0] || {}).id;
+  m.querySelectorAll("[data-react]").forEach(b => b.onclick = () => { const k = b.dataset.react; setFb(pid, { reaction: fb(pid).reaction === k ? null : k }); refreshFeedback(m, pid); });
+  m.querySelectorAll("[data-surprise]").forEach(b => b.onclick = () => { const n = +b.dataset.surprise; setFb(pid, { surprise: fb(pid).surprise === n ? null : n }); refreshFeedback(m, pid); });
+  m.querySelectorAll("[data-best]").forEach(b => b.onclick = () => { const k = b.dataset.best; setFb(pid, { best: fb(pid).best === k ? null : k }); refreshFeedback(m, pid); });
+  const note = m.querySelector("[data-note]");
+  if (note) { let t; note.oninput = () => { clearTimeout(t); t = setTimeout(() => setFb(pid, { note: note.value }), 600); }; note.onblur = () => { clearTimeout(t); if ((fb(pid).note || "") !== note.value) setFb(pid, { note: note.value }); }; }
+  const next = m.querySelector("[data-next]");
+  if (next) next.onclick = () => { const id = next.dataset.next; if (!fb(id).reaction) { next.textContent = "Pick a reaction first"; return; } render(); window.scrollTo(0, 0); };
+  m.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { S.filter.status = b.dataset.fs; render(); });
+  m.querySelectorAll("[data-fsrc]").forEach(b => b.onclick = () => { S.filter.source = b.dataset.fsrc; render(); });
+  const q = m.querySelector("#q");
+  if (q) q.oninput = () => { S.filter.q = q.value; const pos = q.selectionStart; render(); const q2 = $("#q"); q2.focus(); q2.setSelectionRange(pos, pos); };
+  const cp = m.querySelector("[data-copy]");
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(basketMarkdown()); cp.textContent = "Copied"; } catch (e) { download("takeaway.md", basketMarkdown(), "text/markdown"); } };
+  const cl = m.querySelector("[data-clear]");
+  if (cl) cl.onclick = () => { if (confirm("Empty the takeaway on this device?")) { save(LS.basket, []); render(); } };
+  m.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => {
+    const k = b.dataset.dl, d = new Date().toISOString().slice(0, 10);
+    if (k === "stories") download("stories.json", JSON.stringify(S.stories, null, 1));
+    if (k === "feedback") download("feedback.json", JSON.stringify(S.feedback, null, 1));
+    if (k === "markdown") download(`story-bank-${d}.md`, allMarkdown(), "text/markdown");
+    if (k === "takeaway") download(`takeaway-${d}.md`, basketMarkdown(), "text/markdown");
+  });
+  const form = m.querySelector("#cfg");
+  if (form) form.onsubmit = async e => {
+    e.preventDefault();
+    const tok = $("#token").value.trim() || (S.cfg && S.cfg.token) || "";
+    S.cfg = { owner: $("#owner").value.trim(), repo: $("#repo").value.trim(), branch: $("#branch").value.trim() || "main", token: tok };
+    if (!tok) { $("#cfgmsg").textContent = "Add a token first."; return; }
+    save(LS.cfg, S.cfg); $("#cfgmsg").textContent = "Connecting…";
+    await connect(); if (S.mode === "github") go("review"); else $("#cfgmsg").textContent = S.error;
+  };
+  const fg = m.querySelector("[data-forget]");
+  if (fg) fg.onclick = () => { if (confirm("Remove the token and settings from this browser? Your stories and feedback stay in the repository.")) { localStorage.removeItem(LS.cfg); S.cfg = null; S.mode = "none"; S.stories = null; setSync(""); render(); } };
+  const files = m.querySelector("#files");
+  if (files) files.onchange = async () => {
+    const loaded = {};
+    for (const f of files.files) { try { const j = JSON.parse(await f.text()); if (j.packages) loaded.stories = j; else if (j.items) loaded.feedback = j; } catch (e) {} }
+    if (!loaded.stories) { S.error = "That file isn't a Story Bank stories.json."; render(); return; }
+    S.error = ""; S.mode = "local"; S.stories = loaded.stories;
+    const prev = load(LS.local, {}).feedback || { items: {} };
+    S.feedback = mergeFeedback(prev, loaded.feedback || { items: {} });
+    save(LS.local, { feedback: S.feedback }); setSync("Using files on this device"); go("review");
+  };
+  const tt = m.querySelector("[data-toggle-theme]");
+  if (tt) tt.onclick = () => { toggleTheme(); render(); };
+}
+function refreshFeedback(m, pid) {
+  const f = fb(pid);
+  m.querySelectorAll("[data-react]").forEach(b => b.setAttribute("aria-pressed", f.reaction === b.dataset.react));
+  m.querySelectorAll("[data-surprise]").forEach(b => b.setAttribute("aria-pressed", f.surprise === +b.dataset.surprise));
+  m.querySelectorAll("[data-best]").forEach(b => b.setAttribute("aria-pressed", f.best === b.dataset.best));
+  const n = m.querySelector("[data-next]"); if (n && f.reaction) n.textContent = "Done, next package";
+}
+function paintTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const b = $("#theme"); b.textContent = t === "night" ? "Day" : "Night"; b.setAttribute("aria-label", t === "night" ? "Switch to day mode" : "Switch to night mode");
+}
+function toggleTheme() { const t = document.documentElement.dataset.theme === "night" ? "day" : "night"; save(LS.theme, t); paintTheme(t); }
+
+async function connect() {
+  S.error = "";
+  try {
+    setSync("Loading…");
+    const st = await ghGet("data/stories.json");
+    if (st.missing) throw new Error("data/stories.json isn't in that repository yet");
+    S.stories = st.data;
+    const f = await ghGet("data/feedback.json");
+    S.fbSha = f.missing ? null : f.sha;
+    S.feedback = f.missing ? { schema: "story-bank-feedback/1", items: {} } : f.data;
+    S.feedback.items = S.feedback.items || {};
+    S.mode = "github";
+    const pending = load(LS.pending, null);
+    if (pending && pending.items) {
+      const merged = mergeFeedback(S.feedback, pending);
+      if (JSON.stringify(merged.items) !== JSON.stringify(S.feedback.items)) { S.feedback = merged; queueSave(); return; }
+      localStorage.removeItem(LS.pending);
+    }
+    setSync("Up to date");
+  } catch (e) { S.mode = "none"; S.error = "Couldn't connect: " + e.message + "."; setSync(""); }
+}
+
+$("#home").onclick = () => go("review");
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.view));
+$("#theme").onclick = toggleTheme;
+paintTheme(load(LS.theme, null) || (matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day"));
+window.addEventListener("beforeunload", e => { if (S.saving || $("#sync").textContent === "Saving…") { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && S.mode === "github" && S.saveTimer) { clearTimeout(S.saveTimer); flush(); } });
+
+(async function start() {
+  S.cfg = load(LS.cfg, null);
+  if (S.cfg && S.cfg.token) await connect();
+  go(S.stories ? "review" : (S.cfg ? "settings" : "review"));
+})();
+</script>
+</body>
+</html>
