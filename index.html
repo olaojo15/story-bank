@@ -101,7 +101,7 @@ article.card{max-width:860px}
 <main id="main" tabindex="-1"></main>
 <script>
 "use strict";
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const LS = { cfg: "sb-config", basket: "sb-basket", pending: "sb-pending", local: "sb-local", theme: "sb-theme" };
 const REACTIONS = [["keep","Keep"],["essay","Essay potential"],["revisit","Revisit"],["no","Not for me"]];
 const SOURCE_NAMES = { reader: "Reader", readwise: "Readwise", obits: "Obits", screenlog: "Screen Log", external: "External" };
@@ -340,17 +340,130 @@ function viewTakeaway() {
   <div class="list">${b.map(x => { const y = partFor(x.pid, x.key); if (!y) return ""; return `<div class="item"><span class="t">${esc(y.title)}</span><button type="button" class="take" data-take="${esc(x.pid)}|${esc(x.key)}" aria-pressed="true">Remove</button><span class="s">From ${esc(y.p.title)}${y.label ? " · " + esc(y.label) : ""}</span></div>`; }).join("")}</div>`;
 }
 function allMarkdown() {
-  return pkgs().map(p => { const f = fb(p.id);
-    return `# ${p.title}\n\n**ID:** ${p.id} · **Date:** ${p.date}\n**Feedback:** ${f.reaction || "not reviewed"}${f.surprise ? ", surprise " + f.surprise : ""}${f.best ? ", best part " + f.best : ""}${f.note ? "\n**Note:** " + f.note : ""}\n\n` +
-      p.parts.map(x => `## ${x.label}: ${x.title}\n\n${x.text}\n\n*Sources:* ${x.sources}\n`).join("\n") +
-      `\n## The commonplace connection\n\n${p.connection}\n\n## A thought that pushes back\n\n${p.pushback}\n`; }).join("\n---\n\n");
+  const head = `# Story Bank export\n\nSchema: story-bank/1 · Exported: ${now()} · Packages: ${pkgs().length}\nEach package below has metadata, the stories, sources and Ola's feedback. Treat the feedback as his own judgement; treat the stories as researched drafts whose verification status is stated.\n`;
+  return head + "\n" + pkgs().map(p => { const f = fb(p.id);
+    const meta = [`id: ${p.id}`, `date: ${p.date}`, `origin: ${p.origin ? p.origin.label : ""}`, `themes: ${(p.themes || []).join("; ")}`, `people: ${(p.people || []).join("; ")}`, `verification: ${p.verification ? p.verification.level + " — " + p.verification.note : ""}`, `score: ${p.score && p.score.total != null ? p.score.total + "/25" : ""}`,
+      `feedback.reaction: ${f.reaction || "none"}`, `feedback.surprise: ${f.surprise || ""}`, `feedback.best_part: ${f.best || ""}`, `feedback.note: ${f.note || ""}`].join("\n");
+    return `## ${p.title}\n\n\`\`\`\n${meta}\n\`\`\`\n\n${p.logline || ""}\n\n` +
+      p.parts.map(x => `### ${x.label}: ${x.title}\n\n(source: ${x.source}${x.antilibrary ? ", anti-library" : ""}${x.ref ? ", " + x.ref : ""})\n\n${x.text}\n\n*Sources:* ${x.sources}\n`).join("\n") +
+      `\n### The commonplace connection\n\n${p.connection}\n\n### A thought that pushes back\n\n${p.pushback}\n` +
+      (p.prompts ? `\n### Prompts\n\nTitles:\n${p.prompts.titles.map(t => "- " + t).join("\n")}\n\nQuestions:\n${p.prompts.questions.map(t => "- " + t).join("\n")}\n` : "") +
+      (p.source_status && p.source_status.length ? `\n### Source status\n\n${p.source_status.map(r => "- " + r.source + " | " + r.used_for + " | " + r.status).join("\n")}\n` : ""); }).join("\n---\n\n");
+}
+/* ---------- Word (.docx) export, built in the browser ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const [name, text] of files) {
+    const n = enc.encode(name), d = enc.encode(text), crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true);
+    h.setUint16(26, n.length, true); h.setUint16(28, 0, true);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true);
+    c.setUint16(28, n.length, true); c.setUint32(42, off, true);
+    parts.push(new Uint8Array(h.buffer), n, d); central.push(new Uint8Array(c.buffer), n);
+    off += 30 + n.length + d.length;
+  }
+  const size = central.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+const xe = s => String(s ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function docxBuild(blocks) {
+  const links = [];
+  function runs(t, base) {
+    const out = []; const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+(?:\([^\s)]*\))?[^\s)]*)\)|\*\*([^*]+)\*\*|\*([^*\n]+)\*|`([^`]+)`/g;
+    let i = 0, m; const r = (s, pr) => s ? `<w:r><w:rPr>${base || ""}${pr || ""}</w:rPr><w:t xml:space="preserve">${xe(s)}</w:t></w:r>` : "";
+    while ((m = re.exec(t))) {
+      out.push(r(t.slice(i, m.index)));
+      if (m[1]) { links.push(m[2]); out.push(`<w:hyperlink r:id="rLink${links.length}"><w:r><w:rPr><w:rStyle w:val="Hyperlink"/>${base || ""}</w:rPr><w:t xml:space="preserve">${xe(m[1])}</w:t></w:r></w:hyperlink>`); }
+      else if (m[3]) out.push(r(m[3], "<w:b/>"));
+      else if (m[4]) out.push(r(m[4], "<w:i/>"));
+      else if (m[5]) out.push(r(m[5], '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>'));
+      i = re.lastIndex;
+    }
+    out.push(r(t.slice(i))); return out.join("");
+  }
+  const body = blocks.map(b => {
+    const style = b.style ? `<w:pStyle w:val="${b.style}"/>` : "";
+    const brk = b.pageBreak ? "<w:pageBreakBefore/>" : "";
+    const num = b.bullet ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : "";
+    return `<w:p><w:pPr>${style}${brk}${num}</w:pPr>${runs(b.text || "", b.rpr)}</w:p>`;
+  }).join("");
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const font = n => `<w:rFonts w:ascii="${n}" w:hAnsi="${n}" w:cs="${n}"/>`;
+  const st = (id, name, rpr, ppr, extra) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>${extra || ""}<w:pPr>${ppr || ""}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults><w:rPrDefault><w:rPr>${font("Georgia")}<w:sz w:val="23"/><w:szCs w:val="23"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
+${st("Title", "Title", font("Georgia") + '<w:b/><w:sz w:val="56"/>', '<w:spacing w:after="120"/>')}
+${st("Heading1", "heading 1", font("Georgia") + '<w:b/><w:color w:val="1C1A17"/><w:sz w:val="40"/>', '<w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="0"/>', '<w:uiPriority w:val="9"/><w:qFormat/>')}
+${st("Heading2", "heading 2", font("Georgia") + '<w:b/><w:color w:val="1C1A17"/><w:sz w:val="28"/>', '<w:keepNext/><w:spacing w:before="320" w:after="80"/><w:outlineLvl w:val="1"/>', '<w:uiPriority w:val="9"/><w:qFormat/>')}
+${st("Label", "Label", font("Calibri") + '<w:caps/><w:color w:val="8A4A30"/><w:sz w:val="17"/>', '<w:keepNext/><w:spacing w:before="320" w:after="0"/>')}
+${st("Logline", "Logline", '<w:i/><w:color w:val="5E5A52"/><w:sz w:val="26"/>', '<w:spacing w:after="200"/>')}
+${st("Meta", "Meta", font("Calibri") + '<w:color w:val="5E5A52"/><w:sz w:val="18"/>', '<w:spacing w:after="60"/>')}
+${st("Sources", "Sources", font("Calibri") + '<w:color w:val="5E5A52"/><w:sz w:val="18"/>', '<w:pBdr><w:left w:val="single" w:sz="12" w:space="8" w:color="E4DDD0"/></w:pBdr><w:spacing w:before="80" w:after="200"/><w:ind w:left="200"/>')}
+<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="C8431F"/><w:u w:val="single"/></w:rPr></w:style>
+</w:styles>`;
+  const numbering = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>${links.map((u, i) => `<Relationship Id="rLink${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xe(u)}" TargetMode="External"/>`).join("")}</Relationships>`;
+  const types = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
+  const root = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
+  const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Story Bank</dc:title><dc:creator>Story Bank</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, "Z")}</dcterms:created></cp:coreProperties>`;
+  return zip([["[Content_Types].xml", types], ["_rels/.rels", root], ["docProps/core.xml", core], ["word/document.xml", doc], ["word/_rels/document.xml.rels", rels], ["word/styles.xml", styles], ["word/numbering.xml", numbering]]);
+}
+const REACTION_LABEL = k => (REACTIONS.find(x => x[0] === k) || [, "Not reviewed yet"])[1];
+const BEST_LABEL = { main: "Main story", a: "Companion A", b: "Companion B", connection: "The connection" };
+function paras(t, style) { return String(t || "").trim().split(/\n\s*\n/).filter(Boolean).map(x => ({ style, text: x.replace(/\n/g, " ") })); }
+function feedbackLine(f) { return "Your feedback: " + REACTION_LABEL(f.reaction) + (f.surprise ? " · surprise " + f.surprise + "/5" : "") + (f.best ? " · best part: " + BEST_LABEL[f.best] : ""); }
+function wordBlocks(list, heading) {
+  const d = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const B = [{ style: "Title", text: heading }, { style: "Meta", text: `Exported ${d} · ${list.length} package${list.length === 1 ? "" : "s"}` }, { style: "Heading2", text: "In this copy" }];
+  list.forEach(p => { const f = fb(p.id); B.push({ bullet: true, text: `**${p.title}**${p.logline ? " — " + p.logline : ""} *(${REACTION_LABEL(f.reaction)})*` }); });
+  list.forEach((p, i) => {
+    const f = fb(p.id);
+    B.push({ style: "Heading1", text: p.title, pageBreak: true });
+    if (p.logline) B.push({ style: "Logline", text: p.logline });
+    B.push({ style: "Meta", text: `${p.id} · ${p.date} · ${p.origin && p.origin.label ? p.origin.label : ""}` });
+    B.push({ style: "Meta", text: feedbackLine(f) });
+    if (f.note) B.push({ style: "Meta", text: "Your note: " + f.note });
+    for (const x of p.parts) {
+      B.push({ style: "Label", text: x.label + " · " + (SOURCE_NAMES[x.source] || x.source) + (x.antilibrary ? " · anti-library" : "") });
+      if (!(x.key === "main" && x.title === p.title)) B.push({ style: "Heading2", text: x.title });
+      B.push(...paras(x.text));
+      if (x.sources) B.push({ style: "Sources", text: "Sources: " + x.sources });
+    }
+    if (p.connection) { B.push({ style: "Heading2", text: "The commonplace connection" }); B.push(...paras(p.connection)); }
+    if (p.pushback) { B.push({ style: "Heading2", text: "A thought that pushes back" }); B.push(...paras(p.pushback)); }
+    if (p.prompts && (p.prompts.titles.length || p.prompts.questions.length)) {
+      B.push({ style: "Heading2", text: "For Contemplations & Consumptions" });
+      if (p.prompts.titles.length) { B.push({ text: "**Possible titles**" }); p.prompts.titles.forEach(t => B.push({ text: t, bullet: true })); }
+      if (p.prompts.questions.length) { B.push({ text: "**Open questions**" }); p.prompts.questions.forEach(t => B.push({ text: t, bullet: true })); }
+    }
+  });
+  return B;
+}
+function takeawayBlocks() {
+  const d = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const B = [{ style: "Title", text: "Takeaway" }, { style: "Meta", text: "From Story Bank · " + d }];
+  basket().forEach(b => { const x = partFor(b.pid, b.key); if (!x) return;
+    B.push({ style: "Label", text: `From ${x.p.title}${x.label ? " · " + x.label : ""}` }); B.push({ style: "Heading2", text: x.title }); B.push(...paras(x.text));
+    if (x.sources) B.push({ style: "Sources", text: "Sources: " + x.sources }); });
+  return B;
 }
 function viewExport() {
   return `<h1>Export</h1><p class="logline">Plain files that any model or tool can read. Nothing here is tied to Claude.</p>
   <div class="grid2">
   <div class="card"><h3>Stories</h3><p class="muted">Every package, part, source and score.</p><button type="button" data-dl="stories">Download stories.json</button></div>
   <div class="card"><h3>Feedback</h3><p class="muted">Your reactions, scores and notes, keyed by package ID.</p><button type="button" data-dl="feedback">Download feedback.json</button></div>
-  <div class="card"><h3>Readable copy</h3><p class="muted">The whole bank, with your feedback, as one Markdown file.</p><button type="button" data-dl="markdown">Download story-bank.md</button></div>
+  <div class="card"><h3>Readable copy</h3><p class="muted">The whole bank, with your feedback, as a Word document for reading and printing.</p><button type="button" data-dl="word">Download story-bank.docx</button></div>
+  <div class="card"><h3>For AI models</h3><p class="muted">The whole bank, with metadata and your feedback, as one Markdown file to hand to any model.</p><button type="button" data-dl="markdown">Download story-bank.md</button></div>
   </div>`;
 }
 function viewSettings() {
@@ -373,8 +486,9 @@ function viewSettings() {
 }
 
 /* ---------- events ---------- */
-function download(name, text, type) {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type || "application/json" })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+function download(name, text, type) { downloadBlob(name, new Blob([text], { type: type || "application/json" })); }
+function downloadBlob(name, blob) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function bind(m) {
   m.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
@@ -402,6 +516,7 @@ function bind(m) {
     if (k === "stories") download("stories.json", JSON.stringify(S.stories, null, 1));
     if (k === "feedback") download("feedback.json", JSON.stringify(S.feedback, null, 1));
     if (k === "markdown") download(`story-bank-${d}.md`, allMarkdown(), "text/markdown");
+    if (k === "word") downloadBlob(`story-bank-${d}.docx`, docxBuild(wordBlocks(pkgs(), "Story Bank")));
     if (k === "takeaway") download(`takeaway-${d}.md`, basketMarkdown(), "text/markdown");
   });
   const form = m.querySelector("#cfg");
