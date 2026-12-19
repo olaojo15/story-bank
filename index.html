@@ -101,7 +101,7 @@ article.card{max-width:860px}
 <main id="main" tabindex="-1"></main>
 <script>
 "use strict";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const LS = { cfg: "sb-config", basket: "sb-basket", pending: "sb-pending", local: "sb-local", theme: "sb-theme" };
 const REACTIONS = [["keep","Keep"],["essay","Essay potential"],["revisit","Revisit"],["no","Not for me"]];
 const SOURCE_NAMES = { reader: "Reader", readwise: "Readwise", obits: "Obits", screenlog: "Screen Log", external: "External" };
@@ -336,7 +336,7 @@ function viewTakeaway() {
   const b = basket();
   if (!b.length) return `<h1>Takeaway</h1><p class="logline">Add stories or single companions here with "Add to takeaway", then copy them out for writing.</p>`;
   return `<h1>Takeaway</h1><p class="muted">${b.length} item${b.length > 1 ? "s" : ""}, kept on this device.</p>
-  <div class="row" style="margin-bottom:16px"><button type="button" class="primary" data-copy>Copy as Markdown</button><button type="button" data-dl="takeaway">Download .md</button><button type="button" data-clear>Empty takeaway</button></div>
+  <div class="row" style="margin-bottom:16px"><button type="button" class="primary" data-copy>Copy as Markdown</button><button type="button" data-dl="takeaway-word">Download Word</button><button type="button" data-dl="takeaway">Download Markdown</button><button type="button" data-clear>Empty takeaway</button></div>
   <div class="list">${b.map(x => { const y = partFor(x.pid, x.key); if (!y) return ""; return `<div class="item"><span class="t">${esc(y.title)}</span><button type="button" class="take" data-take="${esc(x.pid)}|${esc(x.key)}" aria-pressed="true">Remove</button><span class="s">From ${esc(y.p.title)}${y.label ? " · " + esc(y.label) : ""}</span></div>`; }).join("")}</div>`;
 }
 function allMarkdown() {
@@ -518,6 +518,7 @@ function bind(m) {
     if (k === "markdown") download(`story-bank-${d}.md`, allMarkdown(), "text/markdown");
     if (k === "word") downloadBlob(`story-bank-${d}.docx`, docxBuild(wordBlocks(pkgs(), "Story Bank")));
     if (k === "takeaway") download(`takeaway-${d}.md`, basketMarkdown(), "text/markdown");
+    if (k === "takeaway-word") downloadBlob(`takeaway-${d}.docx`, docxBuild(takeawayBlocks()));
   });
   const form = m.querySelector("#cfg");
   if (form) form.onsubmit = async e => {
