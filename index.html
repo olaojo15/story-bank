@@ -100,8 +100,160 @@ article.card{max-width:860px}
 </header>
 <main id="main" tabindex="-1"></main>
 <script>
+(async()=>{
+'use strict';
+
+// Device credential vault. Only the opt-in, non-exportable key goes in IndexedDB.
+async function openVault(id,title,fields,kind){
+ const name=id+'-vault-v1', enc=new TextEncoder(), bytes=s=>enc.encode(s);
+ const random=n=>crypto.getRandomValues(new Uint8Array(n));
+ const b64=x=>btoa(String.fromCharCode(...new Uint8Array(x)));
+ const raw=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+ const read=()=>localStorage.getItem(name);
+ let version=read(), key=null, data={}, busy=Promise.resolve(),closed=false;
+ const legacy=Object.fromEntries(fields.map(f=>[f,localStorage.getItem(f)]));
+ const old=JSON.parse(legacy[fields[0]]||'null');
+ const existing=kind==='m'?old?.hash:kind==='t'?old?.pass:null;
+ const saved=kind==='m'?localStorage.getItem('margins-remember')==='1':!!old?.remember;
+ const problem='Credential storage failed. Close other tabs, check available space and reload.';
+ async function derive(code,salt){
+  const material=await crypto.subtle.importKey('raw',bytes(code),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:raw(salt),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ }
+ async function decrypt(k,v){
+  const r=JSON.parse(v);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(r.iv),additionalData:bytes(name)},k,raw(r.box))));
+ }
+ function device(op,k){
+  return new Promise((resolve,reject)=>{
+   const req=indexedDB.open(name,1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('keys');
+   req.onerror=req.onblocked=()=>reject(Error(problem));
+   req.onsuccess=()=>{
+    const db=req.result;
+    try{
+     const tx=db.transaction('keys',op==='get'?'readonly':'readwrite'),st=tx.objectStore('keys');
+     const q=op==='get'?st.get('key'):op==='put'?st.put(k,'key'):st.delete('key');
+     tx.oncomplete=()=>{db.close();resolve(q.result)};
+     tx.onabort=()=>{db.close();reject(Error(problem))};
+    }catch(e){db.close();reject(e)}
+   };
+  });
+ }
+ function check(){if(closed||version!==read())throw Error(problem)}
+ function queue(fn){const task=busy.then(fn);busy=task.catch(()=>{});return task}
+ async function write(next,code,remember){
+  check();
+  const before=version, prev=JSON.parse(before||'null');
+  const salt=code?b64(random(16)):prev.salt, k=code?await derive(code,salt):key;
+  const iv=random(12),plain=JSON.stringify(next);
+  const box=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:bytes(name)},k,bytes(plain));
+  const v=JSON.stringify({salt,iv:b64(iv),box:b64(box),remember:remember??prev?.remember??false});
+  if(JSON.stringify(await decrypt(k,v))!==plain)throw Error(problem);
+  check();
+  localStorage.setItem(name,v);
+  try{
+   if(read()!==v||JSON.stringify(await decrypt(k,read()))!==plain||read()!==v)throw Error(problem);
+  }catch(e){
+   if(read()===v){if(before)localStorage.setItem(name,before);else localStorage.removeItem(name)}
+   throw e;
+  }
+  key=k;version=v;data=JSON.parse(plain);
+  if(code||remember!==undefined){
+   try{if(JSON.parse(v).remember)await device('put',key);else if(prev?.remember)await device('delete')}
+   catch(e){alert('Credentials are encrypted. Device storage is unavailable, so you may need to unlock again.')}
+  }
+ }
+ function put(field,value,code,remember){
+  const copy=JSON.parse(JSON.stringify(value));
+  return queue(()=>write({...data,[field]:copy},code,remember));
+ }
+ async function lock(erase=false){
+  await busy;check();
+  if(erase){closed=true;localStorage.removeItem(name)}
+  else if(JSON.parse(version).remember){
+   // Invalidate automatic unlocking even if device storage is unavailable.
+   localStorage.setItem(name,JSON.stringify({...JSON.parse(version),remember:false}));closed=true;
+  }else closed=true;
+  key=null;data={};
+  document.documentElement.style.visibility='hidden';try{await device('delete')}catch(e){alert('Device storage could not be cleared. Check browser storage permissions.')}
+  location.reload();
+ }
+ const api={get:f=>data[f],put,lock,change:code=>queue(()=>write(data,code,false))};
+ const sync=()=>{if(!closed&&version!==read()){closed=true;document.documentElement.style.visibility='hidden';location.reload()}};
+ window.addEventListener('storage',e=>{if(e.key===name||e.key===null)sync()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ if(!version&&!old&&kind==='t')return api;
+ const page=document.createElement('dialog');
+ page.id='credentialGate';
+ page.style.cssText='margin:auto;position:fixed;inset:0;border:1px solid #ddd4c5;border-radius:18px;background:#fcfaf5;color:#302f2a;padding:28px;width:min(390px,92vw);max-height:95dvh;font:15px/1.55 system-ui;box-shadow:0 18px 90px #0002';
+ const create=!version&&!existing;
+ page.innerHTML='<style>#credentialGate::backdrop{background:#f3efe8}#credentialGate input[type=password]{display:block;width:100%;box-sizing:border-box;margin:8px 0 14px;padding:12px;border:1px solid #c9bfaf;border-radius:8px;background:white;color:#222;font-size:17px}#credentialGate button{width:100%;padding:13px;background:#30463e;color:white;border:0;border-radius:9px;font-size:16px}</style>'+
+ '<form><h1 style="font:28px Georgia;margin:0 0 14px;color:#302f2a">'+title+'</h1><p style="color:inherit">'+
+ (create?'Create a passcode to encrypt your credentials on this device. Keep it somewhere safe.':version?'Enter your passcode to unlock this device.':'Enter your existing passcode once to encrypt your saved credentials on this device.')+
+ '</p><label>Passcode<input required type="password" id="vCode" autocomplete="'+(create?'new-password':'current-password')+'"></label>'+
+ (create?'<label>Confirm passcode<input required type="password" id="vAgain" autocomplete="new-password"></label>':'')+
+ '<label style="display:flex;align-items:center;gap:9px"><input type="checkbox" id="vTrust">Remember this device</label><p role="alert" style="color:#953c2c"></p><button type="submit">'+(create?'Set passcode':version?'Unlock':'Encrypt and unlock')+'</button></form>';
+ document.body.append(page);page.oncancel=e=>e.preventDefault();page.showModal();
+ const find=s=>page.querySelector(s), trust=find('#vTrust'),msg=find('[role=alert]');
+ trust.checked=!version&&saved;
+ function clean(){
+  for(const f of fields)if(localStorage.getItem(f)===legacy[f])localStorage.removeItem(f);
+  if(kind==='m'){localStorage.removeItem('margins-remember');sessionStorage.removeItem('margins-open')}
+  if(kind==='t')sessionStorage.removeItem(id+'-unlocked');
+ }
+ async function finish(){
+  if(!version||version!==read())throw Error(problem);
+  if(fields.some(f=>legacy[f]!==null)){
+   for(const f of fields){
+    if(legacy[f]===null||kind==='m'&&f===fields[0])continue;
+    const obj=JSON.parse(legacy[f]);
+    if(kind==='t'){delete obj.pass;delete obj.salt;delete obj.remember}
+    if(JSON.stringify(obj)!==JSON.stringify(data[f]))throw Error('Older settings differ. Close older versions before trying again. Both copies have been kept.');
+   }
+   clean();
+  }
+  page.close();page.remove();return api;
+ }
+ if(version&&JSON.parse(version).remember){
+  try{const k=await device('get');if(k){data=await decrypt(k,version);key=k;return await finish()}}catch(e){}
+ }
+ find('#vCode').focus();
+ return new Promise(resolve=>{
+  find('form').onsubmit=async e=>{
+   e.preventDefault();const btn=find('button');if(btn.disabled)return;
+   btn.disabled=true;msg.textContent='';
+   let code=find('#vCode').value;
+   if(kind==='m')code=code.trim();
+   try{
+    if(!code||create&&(code.length<8||code!==find('#vAgain').value))throw Error('Use at least eight characters and enter the same passcode twice.');
+    check();
+    if(version){
+     const k=await derive(code,JSON.parse(version).salt);
+     try{data=await decrypt(k,version)}catch(e){throw Error('Incorrect passcode or unreadable vault. Your saved copy is unchanged.')}
+     key=k;
+     if(trust.checked!==JSON.parse(version).remember||trust.checked)await write(data,null,trust.checked);
+    }else{
+     if(existing){
+      const digest=await crypto.subtle.digest('SHA-256',bytes(old.salt+(kind==='m'?':':'')+code));
+      if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!==existing)throw Error('Incorrect passcode. Try again.');
+     }
+     const initial={};
+     for(const f of fields)if(legacy[f]!==null&&!(kind==='m'&&f===fields[0]))initial[f]=JSON.parse(legacy[f]);
+     if(kind==='t'){const c=initial[fields[0]];delete c.pass;delete c.salt;delete c.remember}
+     await write(initial,code,trust.checked);
+    }
+    resolve(await finish());
+   }catch(err){msg.textContent=err.name==='Error'?err.message:problem;find('#vCode').value='';find('#vCode').focus()}
+   finally{btn.disabled=false}
+  };
+ });
+}
+
+const vault=await openVault('sb','Story Bank',['sb-config'],'s');
+
 "use strict";
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const LS = { cfg: "sb-config", basket: "sb-basket", pending: "sb-pending", local: "sb-local", theme: "sb-theme" };
 const REACTIONS = [["keep","Keep"],["essay","Essay potential"],["revisit","Revisit"],["no","Not for me"]];
 const SOURCE_NAMES = { reader: "Reader", readwise: "Readwise", obits: "Obits", screenlog: "Screen Log", external: "External" };
@@ -471,7 +623,7 @@ function viewSettings() {
   const night = document.documentElement.dataset.theme === "night";
   return `<h1>Settings</h1>
   <div class="card"><h3>Private data repository</h3><p class="muted">The token stays in this browser only. Use a fine-grained token limited to this one repository, with Contents read and write.</p>
-  <form id="cfg" class="grid2" autocomplete="off">
+  <button type="button" id="sbLock">Lock Story Bank</button><p class="muted">Credentials encrypted on this device</p><form id="cfg" class="grid2" autocomplete="off">
   <div><label for="owner">Owner</label><input type="text" id="owner" value="${esc(c.owner || "olaojo15")}"></div>
   <div><label for="repo">Repository</label><input type="text" id="repo" value="${esc(c.repo || "story-bank-data")}"></div>
   <div><label for="branch">Branch</label><input type="text" id="branch" value="${esc(c.branch || "main")}"></div>
@@ -524,13 +676,14 @@ function bind(m) {
   if (form) form.onsubmit = async e => {
     e.preventDefault();
     const tok = $("#token").value.trim() || (S.cfg && S.cfg.token) || "";
-    S.cfg = { owner: $("#owner").value.trim(), repo: $("#repo").value.trim(), branch: $("#branch").value.trim() || "main", token: tok };
+    const updated = { owner: $("#owner").value.trim(), repo: $("#repo").value.trim(), branch: $("#branch").value.trim() || "main", token: tok };
     if (!tok) { $("#cfgmsg").textContent = "Add a token first."; return; }
-    save(LS.cfg, S.cfg); $("#cfgmsg").textContent = "Connecting…";
+    try{await vault.put(LS.cfg,updated);S.cfg=updated;$("#token").value=""}catch(e){$("#cfgmsg").textContent="Unable to save encrypted settings.";return} $("#cfgmsg").textContent = "Connecting…";
     await connect(); if (S.mode === "github") go("review"); else $("#cfgmsg").textContent = S.error;
   };
+  const lockButton=m.querySelector("#sbLock");if(lockButton)lockButton.onclick=()=>vault.lock();
   const fg = m.querySelector("[data-forget]");
-  if (fg) fg.onclick = () => { if (confirm("Remove the token and settings from this browser? Your stories and feedback stay in the repository.")) { localStorage.removeItem(LS.cfg); S.cfg = null; S.mode = "none"; S.stories = null; setSync(""); render(); } };
+  if (fg) fg.onclick = () => { if (confirm("Remove the token and settings from this browser? Your stories and feedback stay in the repository.")) { vault.lock(true); } };
   const files = m.querySelector("#files");
   if (files) files.onchange = async () => {
     const loaded = {};
@@ -587,10 +740,12 @@ window.addEventListener("beforeunload", e => { if (S.saving || $("#sync").textCo
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && S.mode === "github" && S.saveTimer) { clearTimeout(S.saveTimer); flush(); } });
 
 (async function start() {
-  S.cfg = load(LS.cfg, null);
+  S.cfg = vault.get(LS.cfg);
   if (S.cfg && S.cfg.token) await connect();
   go(S.stories ? "review" : (S.cfg ? "settings" : "review"));
 })();
+
+})().catch(()=>{document.body.textContent='Unable to open secure storage. Close other tabs, check browser storage permissions and reload. Do not clear your saved data.'});
 </script>
 </body>
 </html>
