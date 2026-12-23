@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#F6F1E7;--card:#FFFFFF;--ink:#1C1A17;--muted:#5E5A52;--line:#E4DDD0;--accent:#C8431F;--accent-ink:#FFFFFF;--chip:#EFE8DA;--ok:#2F6B3A;--ok-bg:#E3EFE0;--warn:#8A5A00;--warn-bg:#F7EBCF;--thread:#E4572E;--focus:#1F5FBF}
 :root[data-theme="night"]{--bg:#141413;--card:#1E1D1B;--ink:#F1ECE2;--muted:#B3AC9F;--line:#34312C;--accent:#F07A55;--accent-ink:#161616;--chip:#2A2825;--ok:#9AD19F;--ok-bg:#1F3022;--warn:#F2C46B;--warn-bg:#3A2E12;--thread:#F07A55;--focus:#8DB4FF}
@@ -81,6 +81,41 @@ article.card{max-width:860px}
 @media (max-width:760px){.bar{gap:8px 12px}.brand{order:1}#theme{order:2;margin-left:auto}.sync{order:3;width:auto;font-size:12px}nav{order:4;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;margin:0 -8px;padding-bottom:2px}nav button{white-space:nowrap}}
 @media (max-width:640px){h1{font-size:28px}.card{padding:18px}.reading{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Anecdotes and Pile */
+.an-chips{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:3px 20px 4px;scrollbar-width:none}
+.an-chips button{flex:none;border-radius:99px;font-size:14.5px}
+.an-chips .tg{background:var(--chip);border-color:transparent}.an-chips .tg[aria-pressed="true"]{background:var(--ink)}
+.an-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-bottom:1px solid var(--line);max-width:860px}
+.an-row .o{border:0;border-radius:0;background:none;text-align:left;padding:18px 8px 18px 0}
+.an-row h2{font-size:21px;line-height:1.22;margin:0;text-wrap:balance}.an-row small{display:block;font-size:14px;color:var(--muted);margin-top:6px}
+.an-row b{font-weight:600;color:var(--lane)}
+.an-star{border:0;background:none;padding:0;width:44px;align-self:center}.an-star svg{width:23px;height:23px;display:block;margin:auto}
+.an-star[aria-pressed="true"]{background:none;color:var(--accent)}[aria-pressed="true"]>svg .st{fill:currentColor}
+.lane-Africa{--lane:#9A3E12;--field:#7C3210}.lane-Korea{--lane:#1E5A78;--field:#1D4A60}.lane-Comparison{--lane:#6A3F78;--field:#55305F}.lane-Other{--lane:#5B5320;--field:#45401D}
+[data-theme="night"] .lane-Africa{--lane:#F0A27C}[data-theme="night"] .lane-Korea{--lane:#8FC3DE}[data-theme="night"] .lane-Comparison{--lane:#CFA6DC}[data-theme="night"] .lane-Other{--lane:#D2C67E}
+body.reader header{display:none}body.reader main{max-width:none;padding:0 0 120px}
+.an-in{max-width:760px;margin:0 auto;padding:0 20px}
+.an-hero{background:var(--field);color:#FBF5E8;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.an-hero .an-in{padding-top:14px;padding-bottom:38px;position:relative}
+.an-hero svg{position:absolute;left:0;top:calc(46px + env(safe-area-inset-top));width:100%;height:92px}
+.an-back{background:none;border:0;padding:8px 0;margin-bottom:88px}
+.an-hero h1{font-size:clamp(34px,8.2vw,54px);line-height:1.06;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.an-hero p{margin:0 0 12px;font-weight:500}.an-hero p.who{font:400 18px/1.45 Fraunces,Georgia,serif;margin:16px 0 0}
+.an-story{font:400 var(--fs,20px)/1.68 Fraunces,Georgia,serif;padding-top:30px;max-width:64ch}.an-story p{margin:0 0 1.05em}
+.an-story p:first-child::first-letter{float:left;font-size:3.5em;line-height:.8;padding:.07em .09em 0 0;color:var(--lane);font-weight:600}
+.an-quote{margin:30px 0;font:italic 400 26px/1.35 Fraunces,Georgia,serif;color:var(--lane)}.an-quote footer{font:400 14px/1.5 Inter,sans-serif;color:var(--muted);margin-top:10px}
+.an-in a{overflow-wrap:anywhere}.an-sec{padding:22px 0;border-top:1px solid var(--line)}.an-sec h2{font-size:21px;margin:0 0 8px}.an-sec p{margin:0;max-width:66ch}
+.an-tags{display:flex;flex-wrap:wrap;gap:8px}.an-tags button{border-radius:99px;font-size:14.5px;background:var(--chip);border:0}
+.an-sec p.orig{font:italic 400 16px/1.5 Fraunces,Georgia,serif;color:var(--muted);margin-top:14px}
+.an-check{background:var(--warn-bg);border-radius:14px;padding:18px 20px;margin:6px 0 22px}.an-check h2{font-size:19px;color:var(--warn);margin:0}.an-check p{margin:8px 0 0;font-size:15.5px}
+.an-sec summary{cursor:pointer;min-height:44px;font:600 21px/44px Fraunces,Georgia,serif}.an-sec details p{font-size:15px;margin:0 0 10px}
+.an-next{display:block;width:100%;text-align:left;padding:20px;border-radius:14px;background:var(--chip);border:0}.an-next span{display:block;font-size:14px;color:var(--muted)}.an-next b{font:600 21px/1.25 Fraunces,Georgia,serif}
+.an-act{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 max(10px,env(safe-area-inset-bottom));z-index:6}
+.an-act .an-in{display:flex;gap:10px}.an-act button{min-height:50px;font-weight:600}.an-act .aa{flex:0 0 54px;padding:0}
+.an-act .p{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.an-act .p svg{width:20px;height:20px}
+.an-act .p[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:7;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#toast[hidden]{display:none}#toast button{background:none;border:0;font-weight:600;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -90,6 +125,8 @@ article.card{max-width:860px}
 <nav aria-label="Main">
 <button type="button" data-view="review">To review<span class="count" id="c-review" hidden></span></button>
 <button type="button" data-view="library">Library</button>
+<button type="button" data-view="anecdotes">Anecdotes</button>
+<button type="button" data-view="pile">Pile<span class="count" id="c-pile" hidden></span></button>
 <button type="button" data-view="takeaway">Takeaway<span class="count" id="c-basket" hidden></span></button>
 <button type="button" data-view="export">Export</button>
 <button type="button" data-view="settings">Settings</button>
@@ -99,6 +136,7 @@ article.card{max-width:860px}
 </div>
 </header>
 <main id="main" tabindex="-1"></main>
+<div id="toast" hidden><span id="toast-text" role="status"></span><button type="button" id="toast-undo">Undo</button></div>
 <script>
 (async()=>{
 'use strict';
@@ -253,11 +291,12 @@ async function openVault(id,title,fields,kind){
 const vault=await openVault('sb','Story Bank',['sb-config'],'s');
 
 "use strict";
-const VERSION = "1.3.0";
-const LS = { cfg: "sb-config", basket: "sb-basket", pending: "sb-pending", local: "sb-local", theme: "sb-theme" };
+const VERSION = "1.4.0";
+const LS = { cfg: "sb-config", basket: "sb-basket", pending: "sb-pending", local: "sb-local", theme: "sb-theme", pilePending: "sb-pile-pending", size: "sb-text-size" };
 const REACTIONS = [["keep","Keep"],["essay","Essay potential"],["revisit","Revisit"],["no","Not for me"]];
 const SOURCE_NAMES = { reader: "Reader", readwise: "Readwise", obits: "Obits", screenlog: "Screen Log", external: "External" };
-const S = { cfg: null, mode: "none", stories: null, feedback: { schema: "story-bank-feedback/1", items: {} }, fbSha: null, view: "review", id: null, filter: { status: "kept", source: "all", q: "" }, saveTimer: null, saving: false, error: "" };
+const S = { cfg: null, mode: "none", stories: null, feedback: { schema: "story-bank-feedback/1", items: {} }, fbSha: null, view: "review", id: null, filter: { status: "kept", source: "all", q: "" }, saveTimer: null, saving: false, error: "",
+  an: null, anError: "", pile: { schema: "story-bank-pile/1", items: {} }, pileSha: null, pileTimer: null, anf: { lane: "all", tag: "", q: "", n: 30 }, anOrder: [], anFrom: "anecdotes", anY: 0 };
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -346,6 +385,68 @@ async function flush() {
   } finally { S.saving = false; }
 }
 
+/* ---------- anecdotes and pile ----------
+   data/anecdotes.json is written by the backend only; data/pile.json by the app only. */
+function mergePile(base, mine) { return Object.assign(mergeFeedback(base, mine), { schema: "story-bank-pile/1" }); }
+async function loadAnecdotes() {
+  S.anError = "";
+  try {
+    const a = await ghGet("data/anecdotes.json");
+    const p = await ghGet("data/pile.json");
+    S.an = a.missing ? [] : a.data.items;
+    S.pileSha = p.missing ? null : p.sha;
+    S.pile = p.missing ? { schema: "story-bank-pile/1", items: {} } : p.data;
+    S.pile.items = S.pile.items || {};
+    const pending = load(LS.pilePending, null);
+    if (pending && pending.items) { S.pile = mergePile(S.pile, pending); queuePile(); }
+  } catch (e) { S.an = null; S.anError = "Couldn't load your anecdotes: " + e.message + ". Reload to try again."; }
+}
+function queuePile() {
+  if (S.mode === "local") { save(LS.local, Object.assign(load(LS.local, {}), { pile: S.pile })); setSync("Saved on this device"); return; }
+  save(LS.pilePending, S.pile);
+  setSync("Saving…");
+  clearTimeout(S.pileTimer);
+  S.pileTimer = setTimeout(flushPile, 1200);
+}
+async function flushPile() {
+  clearTimeout(S.pileTimer); S.pileTimer = null;
+  if (S.saving) { S.pileTimer = setTimeout(flushPile, 800); return; }
+  S.saving = true;
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      S.pile.updated = now();
+      const sent = S.pile.updated + JSON.stringify(S.pile.items);
+      const r = await ghPut("data/pile.json", S.pile, S.pileSha, "Story Bank pile " + S.pile.updated);
+      if (!r.conflict) {
+        S.pileSha = r.sha;
+        if (sent === S.pile.updated + JSON.stringify(S.pile.items)) { localStorage.removeItem(LS.pilePending); setSync("Saved"); }
+        return;
+      }
+      const latest = await ghGet("data/pile.json");
+      S.pileSha = latest.missing ? null : latest.sha;
+      S.pile = mergePile(latest.missing ? { items: {} } : latest.data, S.pile);
+      counts();
+    }
+    setSync("Pile not saved: another device kept changing it. Your stars are kept on this device.");
+  } catch (e) {
+    setSync("Pile not saved: " + e.message + ". Your stars are kept on this device and will be retried.");
+  } finally { S.saving = false; }
+}
+const anGet = id => (S.an || []).find(x => x.id === id);
+const inPile = id => !!(S.pile.items[id] || {}).piled;
+const pileList = () => (S.an || []).filter(x => inPile(x.id)).sort((a, b) => (S.pile.items[b.id].at || "").localeCompare(S.pile.items[a.id].at || ""));
+let toastTimer;
+function togglePile(id, quiet) {
+  const t = now(), on = !inPile(id);
+  S.pile.items[id] = { piled: on, at: on ? t : null, updated: t };
+  queuePile(); counts();
+  $("#toast").hidden = !!quiet;
+  if (quiet) return;
+  $("#toast-text").textContent = on ? "Moved to pile" : "Back in Anecdotes";
+  $("#toast-undo").dataset.id = id;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("#toast").hidden = true; }, 6000);
+}
+
 /* ---------- data access ---------- */
 const pkgs = () => (S.stories && S.stories.packages) || [];
 const fb = id => S.feedback.items[id] || {};
@@ -365,6 +466,8 @@ function toggleBasket(pid, key) {
 function counts() {
   const n = toReview().length, cr = $("#c-review");
   cr.hidden = !n; cr.textContent = n;
+  const k = pileList().length, cp = $("#c-pile");
+  cp.hidden = !k; cp.textContent = k;
   const m = basket().length, cb = $("#c-basket");
   cb.hidden = !m; cb.textContent = m;
 }
@@ -392,8 +495,9 @@ function go(view, id) {
 }
 function render() {
   const m = $("#main");
+  document.body.classList.toggle("reader", S.view === "anecdote" && !!S.stories);
   if (!S.stories && S.view !== "settings") { m.innerHTML = viewWelcome(); bind(m); return; }
-  const v = { review: viewReview, library: viewLibrary, takeaway: viewTakeaway, export: viewExport, settings: viewSettings, story: viewStory }[S.view] || viewReview;
+  const v = { review: viewReview, library: viewLibrary, takeaway: viewTakeaway, export: viewExport, settings: viewSettings, story: viewStory, anecdotes: viewAnecdotes, pile: viewPile, anecdote: viewAnecdote }[S.view] || viewReview;
   m.innerHTML = (S.error ? `<div class="notice">${esc(S.error)}</div>` : "") + v();
   bind(m);
   counts();
@@ -609,6 +713,90 @@ function takeawayBlocks() {
     if (x.sources) B.push({ style: "Sources", text: "Sources: " + x.sources }); });
   return B;
 }
+/* ---------- anecdotes views ---------- */
+const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path class="st" d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
+const laneClass = x => "lane-" + (["Africa","Korea","Comparison"].includes(x.lane) ? x.lane : "Other");
+const linkify = t => String(t || "").split(/(https?:\/\/[^\s]+)/).map((x, i) => i % 2 ? `<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(x.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>` : esc(x)).join("");
+/* Splits long blocks at sentence ends for reading. The words never change. */
+function anParas(t) {
+  const out = [];
+  for (const b of String(t || "").split(/\n+/)) {
+    const s = b.match(/.+?[.!?]['"’”)]*(?=\s+['"‘“(]?[A-Z0-9])\s*|.+$/g) || [b];
+    let c = "";
+    for (const x of s) { c += x; if (c.split(/\s+/).length > 52 && !/\b(Mr|Mrs|Dr|St|Lt|Col|Gen|Jr|c|[A-Z])\.\s*$/.test(c)) { out.push(c.trim()); c = ""; } }
+    if (c.trim()) { if (out.length && c.split(/\s+/).length < 16) out[out.length - 1] += " " + c.trim(); else out.push(c.trim()); }
+  }
+  return out;
+}
+function anRow(x) {
+  const on = inPile(x.id);
+  return `<div class="an-row ${laneClass(x)}"><button type="button" class="o" data-an-open="${esc(x.id)}"><h2>${esc(x.title)}</h2><small><b>${esc(x.lane)}</b> · ${esc(x.when)} · ${esc(x.where)}</small></button><button type="button" class="an-star" data-an-star="${esc(x.id)}" aria-pressed="${on}" aria-label="${on ? "Unstar" : "Star"} ${esc(x.title)}">${STAR}</button></div>`;
+}
+function anMatches() {
+  const f = S.anf, words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return S.an.filter(x => {
+    if (f.lane === "women" ? x.woman !== "Yes" : f.lane !== "all" && x.lane !== f.lane) return false;
+    if (f.tag && !(x.tags || []).includes(f.tag)) return false;
+    if (!words.length) return true;
+    const hay = [x.title, x.who, x.where, x.when, x.lane, (x.tags || []).join(" "), (x.themes || []).join(" "), x.text].join(" ").toLowerCase();
+    return words.every(w => hay.includes(w));
+  });
+}
+function anRows() {
+  const all = anMatches(), rows = all.filter(x => !inPile(x.id)), piled = all.length - rows.length, n = S.anf.n;
+  S.anOrder = rows.map(x => x.id);
+  $("#an-count").textContent = `${rows.length} ${rows.length === 1 ? "story" : "stories"} waiting${piled ? ` · ${piled} more in your pile` : ""}`;
+  $("#an-rows").innerHTML = rows.length ? rows.slice(0, n).map(anRow).join("") + (rows.length > n ? `<button type="button" data-an-more style="margin:22px 0">Show more (${rows.length - n} left)</button>` : "") : `<p class="empty">${piled ? "Every match is already in your pile." : "No anecdotes match. Try fewer words or another filter."}</p>`;
+}
+function anMissing(title) { return `<h1>${title}</h1><p class="logline">${esc(S.anError || (S.mode === "local" ? "Open anecdotes.json in Settings, together with stories.json, to read anecdotes on this device." : "No anecdotes in your data repository yet."))}</p>`; }
+function viewAnecdotes() {
+  if (!S.an || !S.an.length) return anMissing("Anecdotes");
+  const f = S.anf, lanes = [["all","All"],["Africa","Africa"],["Korea","Korea"],["Comparison","Comparison"],["Other","Other"],["women","Woman-centred"]];
+  const tags = Array.from(new Set(S.an.flatMap(x => x.tags || []))).sort();
+  return `<h1>Anecdotes</h1><p class="muted" id="an-count" style="margin:0 0 14px"></p>
+  <label class="sr" for="aq">Search anecdotes</label><input id="aq" type="search" placeholder="Search people, places, tags" value="${esc(f.q)}">
+  <div class="an-chips" role="group" aria-label="Region">${lanes.map(([k, l]) => `<button type="button" data-an-lane="${k}" aria-pressed="${f.lane === k}">${l}</button>`).join("")}</div>
+  <div class="an-chips" role="group" aria-label="Tags">${tags.map(t => `<button type="button" class="tg" data-an-tag="${esc(t)}" aria-pressed="${f.tag === t}">${esc(t)}</button>`).join("")}</div><div id="an-rows"></div>`;
+}
+function viewPile() {
+  if (!S.an || !S.an.length) return anMissing("Pile");
+  const l = pileList(); S.anOrder = l.map(x => x.id);
+  return `<h1>Pile</h1><p class="muted">${l.length ? "Starred for future development, newest first. Unstar one to send it back to Anecdotes." : "Your pile is empty. Star an anecdote and it moves here."}</p>${l.map(anRow).join("")}`;
+}
+function viewAnecdote() {
+  const x = anGet(S.id); if (!x) return `<p class="empty">That anecdote isn't in the bank.</p>`;
+  const k = parseInt(String(x.id).replace(/\D/g, ""), 10) || 0, a = 14 + k * 37 % 50, b = 20 + k * 53 % 50, c = 25 + k * 29 % 40;
+  const nx = anGet(S.anOrder[S.anOrder.indexOf(x.id) + 1]), on = inPile(x.id), size = load(LS.size, 20);
+  const main = /^https?:\/\//.test(x.url || "") ? `<p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.link || x.url)}</a></p>` : "";
+  return `<article class="${laneClass(x)}" style="--fs:${+size || 20}px"><div class="an-hero"><svg viewBox="0 0 400 92" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 ${b} C70 ${a} 120 ${c} 190 ${c} S320 ${a} 410 ${b}" fill="none" stroke="#E4572E" stroke-width="3.5" vector-effect="non-scaling-stroke"/><path d="M190 ${c}h.01" stroke="#F4E6C8" stroke-width="16" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+  <div class="an-in"><button type="button" class="an-back" data-an-back>← Back</button><p>${esc(x.when)} · ${esc(x.where)}</p><h1 tabindex="-1" id="an-title">${esc(x.title)}</h1><p class="who">${esc(x.who)}</p></div></div>
+  <div class="an-in"><div class="an-story">${anParas(x.text).map(p => `<p>${esc(p)}</p>`).join("")}</div>
+  ${x.quote ? `<blockquote class="an-quote">“${esc(x.quote.replace(/^["“'‘]|["”'’]$/g, ""))}”<footer>${linkify(x.quoteSource)}</footer></blockquote>` : ""}
+  ${x.context ? `<section class="an-sec"><h2>The wider story</h2><p>${esc(x.context)}</p></section>` : ""}${x.why ? `<section class="an-sec"><h2>Why it’s overlooked</h2><p>${esc(x.why)}</p></section>` : ""}
+  <section class="an-sec"><h2>Tags</h2><div class="an-tags">${(x.tags || []).map(t => `<button type="button" data-an-tagjump="${esc(t)}">${esc(t)}</button>`).join("")}</div><p class="orig">${(x.themes || []).map(esc).join(" · ")}</p></section>
+  <div class="an-check"><h2>Before you use it: ${esc((x.ver || "Unverified").toLowerCase())}</h2><p>${esc(x.verNote)}</p>${x.sens ? `<p><strong>Handle with care.</strong> ${esc(x.sens)}</p>` : ""}</div>
+  <section class="an-sec"><details><summary>Sources</summary>${main}${x.book ? `<p>${esc(x.book)}</p>` : ""}${String(x.sources || "").split("\n").map(t => `<p>${linkify(t)}</p>`).join("")}</details></section>
+  ${nx ? `<button type="button" class="an-next" data-an-next="${esc(nx.id)}"><span>Next story</span><b>${esc(nx.title)}</b></button>` : ""}</div>
+  <div class="an-act"><div class="an-in"><button type="button" class="aa" data-an-size aria-label="Change text size">Aa</button><button type="button" class="p" data-an-star="${esc(x.id)}" aria-pressed="${on}">${STAR}${on ? "In your pile" : "Star for the pile"}</button></div></div></article>`;
+}
+function anOpen(id, replace) {
+  if (S.view !== "anecdote") { S.anFrom = S.view; S.anY = window.scrollY; }
+  history[replace ? "replaceState" : "pushState"]({ an: id }, "");
+  go("anecdote", id); $("#an-title").focus({ preventScroll: true });
+}
+function anRefresh() { if (S.view === "anecdotes") anRows(); else if (S.view === "pile") render(); else if (S.view === "anecdote") { const b = $(".an-act [data-an-star]"), on = inPile(S.id); b.setAttribute("aria-pressed", on); b.innerHTML = STAR + (on ? "In your pile" : "Star for the pile"); } }
+function anClick(e) {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset, f = S.anf;
+  if (d.anOpen) anOpen(d.anOpen);
+  else if (d.anNext) anOpen(d.anNext, true);
+  else if (d.anStar) { togglePile(d.anStar); anRefresh(); }
+  else if ("anBack" in d) history.back();
+  else if ("anMore" in d) { f.n += 30; anRows(); }
+  else if (d.anLane) { f.lane = d.anLane; f.n = 30; document.querySelectorAll("[data-an-lane]").forEach(c => c.setAttribute("aria-pressed", c === b)); anRows(); }
+  else if (d.anTag) { f.tag = f.tag === d.anTag ? "" : d.anTag; f.n = 30; document.querySelectorAll("[data-an-tag]").forEach(c => c.setAttribute("aria-pressed", c.dataset.anTag === f.tag)); anRows(); }
+  else if (d.anTagjump) { S.anf = { lane: "all", tag: d.anTagjump, q: "", n: 30 }; S.anFrom = "anecdotes"; S.anY = 0; history.back(); }
+  else if ("anSize" in d) { let z = +load(LS.size, 20) || 20; z = z >= 24 ? 18 : z + 2; save(LS.size, z); b.closest("article").style.setProperty("--fs", z + "px"); }
+}
 function viewExport() {
   return `<h1>Export</h1><p class="logline">Plain files that any model or tool can read. Nothing here is tied to Claude.</p>
   <div class="grid2">
@@ -646,6 +834,7 @@ function bind(m) {
   m.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
   m.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go("story", b.dataset.open));
   m.querySelectorAll("[data-take]").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const [pid, key] = b.dataset.take.split("|"); toggleBasket(pid, key); const on = inBasket(pid, key); if (S.view === "takeaway") render(); else { b.setAttribute("aria-pressed", on); b.textContent = on ? "In takeaway" : "Add to takeaway"; } });
+  if (S.view === "anecdotes" && $("#an-rows")) { anRows(); $("#aq").oninput = e => { S.anf.q = e.target.value; S.anf.n = 30; anRows(); }; }
   const card = m.querySelector("article.card");
   const pid = S.view === "story" ? S.id : (toReview()[0] || {}).id;
   m.querySelectorAll("[data-react]").forEach(b => b.onclick = () => { const k = b.dataset.react; setFb(pid, { reaction: fb(pid).reaction === k ? null : k }); refreshFeedback(m, pid); });
@@ -687,12 +876,14 @@ function bind(m) {
   const files = m.querySelector("#files");
   if (files) files.onchange = async () => {
     const loaded = {};
-    for (const f of files.files) { try { const j = JSON.parse(await f.text()); if (j.packages) loaded.stories = j; else if (j.items) loaded.feedback = j; } catch (e) {} }
+    for (const f of files.files) { try { const j = JSON.parse(await f.text()); if (j.packages) loaded.stories = j; else if (j.schema === "story-bank-anecdotes/1") loaded.an = j; else if (j.schema === "story-bank-pile/1") loaded.pile = j; else if (j.items) loaded.feedback = j; } catch (e) {} }
     if (!loaded.stories) { S.error = "That file isn't a Story Bank stories.json."; render(); return; }
     S.error = ""; S.mode = "local"; S.stories = loaded.stories;
     const prev = load(LS.local, {}).feedback || { items: {} };
     S.feedback = mergeFeedback(prev, loaded.feedback || { items: {} });
-    save(LS.local, { feedback: S.feedback }); setSync("Using files on this device"); go("review");
+    S.an = loaded.an ? loaded.an.items : null; S.anError = "";
+    S.pile = mergePile(load(LS.local, {}).pile || { items: {} }, loaded.pile || { items: {} });
+    save(LS.local, { feedback: S.feedback, pile: S.pile }); setSync("Using files on this device"); go("review");
   };
   const tt = m.querySelector("[data-toggle-theme]");
   if (tt) tt.onclick = () => { toggleTheme(); render(); };
@@ -722,6 +913,7 @@ async function connect() {
     S.feedback = f.missing ? { schema: "story-bank-feedback/1", items: {} } : f.data;
     S.feedback.items = S.feedback.items || {};
     S.mode = "github";
+    await loadAnecdotes();
     const pending = load(LS.pending, null);
     if (pending && pending.items) {
       const merged = mergeFeedback(S.feedback, pending);
@@ -732,12 +924,19 @@ async function connect() {
   } catch (e) { S.mode = "none"; S.error = "Couldn't connect: " + e.message + "."; setSync(""); }
 }
 
+$("#main").addEventListener("click", anClick);
+$("#toast-undo").onclick = () => { togglePile($("#toast-undo").dataset.id, true); anRefresh(); };
+window.addEventListener("popstate", e => {
+  const id = e.state && e.state.an;
+  if (id && anGet(id)) { if (S.view !== "anecdote") { S.anFrom = S.view === "pile" ? "pile" : "anecdotes"; S.anY = 0; } go("anecdote", id); }
+  else if (S.view === "anecdote") { const y = S.anY; go(S.anFrom); window.scrollTo(0, y); }
+});
 $("#home").onclick = () => go("review");
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.view));
 $("#theme").onclick = toggleTheme;
 paintTheme(load(LS.theme, null) || (matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day"));
 window.addEventListener("beforeunload", e => { if (S.saving || $("#sync").textContent === "Saving…") { e.preventDefault(); e.returnValue = ""; } });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && S.mode === "github" && S.saveTimer) { clearTimeout(S.saveTimer); flush(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && S.mode === "github" && S.saveTimer) { clearTimeout(S.saveTimer); flush(); } if (document.visibilityState === "hidden" && S.mode === "github" && S.pileTimer) flushPile(); });
 
 (async function start() {
   S.cfg = vault.get(LS.cfg);
