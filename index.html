@@ -89,6 +89,7 @@ article.card{max-width:860px}
 .an-row .o{border:0;border-radius:0;background:none;text-align:left;padding:18px 8px 18px 0}
 .an-row h2{font-size:21px;line-height:1.22;margin:0;text-wrap:balance}.an-row small{display:block;font-size:14px;color:var(--muted);margin-top:6px}
 .an-row b{font-weight:600;color:var(--lane)}
+body .an-dl{max-width:860px;padding:12px 0 18px;border-bottom:1px solid var(--line)}.an-dl button{font-size:14.5px}.an-row:has(+.an-dl){border-bottom:0}.an-row:has(+.an-dl) .o{padding-bottom:0}
 .an-star{border:0;background:none;padding:0;width:44px;align-self:center}.an-star svg{width:23px;height:23px;display:block;margin:auto}
 .an-star[aria-pressed="true"]{background:none;color:var(--accent)}[aria-pressed="true"]>svg .st{fill:currentColor}
 .lane-Africa{--lane:#9A3E12;--field:#7C3210}.lane-Korea{--lane:#1E5A78;--field:#1D4A60}.lane-Comparison{--lane:#6A3F78;--field:#55305F}.lane-Other{--lane:#5B5320;--field:#45401D}
@@ -291,7 +292,7 @@ async function openVault(id,title,fields,kind){
 const vault=await openVault('sb','Story Bank',['sb-config'],'s');
 
 "use strict";
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const LS = { cfg: "sb-config", basket: "sb-basket", pending: "sb-pending", local: "sb-local", theme: "sb-theme", pilePending: "sb-pile-pending", size: "sb-text-size" };
 const REACTIONS = [["keep","Keep"],["essay","Essay potential"],["revisit","Revisit"],["no","Not for me"]];
 const SOURCE_NAMES = { reader: "Reader", readwise: "Readwise", obits: "Obits", screenlog: "Screen Log", external: "External" };
@@ -713,10 +714,57 @@ function takeawayBlocks() {
     if (x.sources) B.push({ style: "Sources", text: "Sources: " + x.sources }); });
   return B;
 }
+/* ---------- pile exports ---------- */
+/* Splits text into [text, address, text, …], leaving sentence punctuation out of the address but keeping brackets that belong to it. */
+function urlParts(t) {
+  const bits = String(t || "").split(/(https?:\/\/[^\s]+)/);
+  for (let i = 1; i < bits.length; i += 2) {
+    let u = bits[i], tail = "";
+    while (/[.,;:\]'"’”]$/.test(u) || (u.endsWith(")") && u.split(")").length > u.split("(").length)) { tail = u.slice(-1) + tail; u = u.slice(0, -1); }
+    bits[i] = u; bits[i + 1] = tail + bits[i + 1];
+  }
+  return bits;
+}
+/* The Word builder reads *, ` and [ as formatting, so plain text is made safe and web addresses become links. */
+const plain = t => String(t || "").replace(/\*/g, "∗").replace(/`/g, "‘");
+const wordText = t => urlParts(t).map((x, i) => i % 2 ? `[${x.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]}](${x.replace(/\(/g, "%28").replace(/\)/g, "%29")})` : plain(x)).join("");
+const bareQuote = q => String(q || "").replace(/^["“'‘]|["”'’]$/g, "");
+const anSources = x => [x.url ? `${x.link || "Main source"}: ${x.url}` : "", x.book || "", ...String(x.sources || "").split("\n")].map(t => t.trim()).filter(Boolean);
+const slug = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60).replace(/-$/, "") || "anecdote";
+function anWordBlocks(list) {
+  const d = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), one = list.length === 1;
+  const B = one ? [] : [{ style: "Title", text: "Pile" }, { style: "Meta", text: `From Story Bank · ${d} · ${list.length} stories` }, { style: "Heading2", text: "In this copy" }, ...list.map(x => ({ bullet: true, text: `**${plain(x.title)}** (${plain(x.when)})` }))];
+  for (const x of list) {
+    B.push({ style: "Heading1", text: plain(x.title), pageBreak: !one }, { style: "Logline", text: plain(x.who) }, { style: "Meta", text: plain(`${x.when} · ${x.where}`) }, { style: "Meta", text: plain(`${x.id} · ${[x.lane, ...(x.tags || [])].join(" · ")}`) });
+    anParas(x.text).forEach(t => B.push({ text: plain(t) }));
+    if (x.quote) B.push({ style: "Logline", text: `“${plain(bareQuote(x.quote))}”` }, { style: "Meta", text: wordText(x.quoteSource) });
+    if (x.context) B.push({ style: "Heading2", text: "The wider story" }, { text: plain(x.context) });
+    if (x.why) B.push({ style: "Heading2", text: "Why it’s overlooked" }, { text: plain(x.why) });
+    B.push({ style: "Heading2", text: "Before you use it: " + (x.ver || "Unverified").toLowerCase() });
+    if (x.verNote) B.push({ text: wordText(x.verNote) });
+    if (x.sens) B.push({ text: "**Handle with care.** " + plain(x.sens) });
+    if ((x.themes || []).length) B.push({ style: "Heading2", text: "Themes" }, { text: plain(x.themes.join("; ")) });
+    B.push({ style: "Heading2", text: "Sources" }); anSources(x).forEach(t => B.push({ style: "Sources", text: wordText(t) }));
+  }
+  return B;
+}
+function anMarkdown(list) {
+  const one = x => { const line = (k, v) => v ? `- **${k}:** ${v}\n` : "";
+    return `# ${x.title}\n\n` + line("ID", x.id) + line("Who", x.who) + line("When", x.when) + line("Where", x.where) + line("Region", x.lane) + line("Tags", (x.tags || []).join("; ")) + line("Themes", (x.themes || []).join("; ")) + line("Verification", x.ver) +
+      `\n${x.text}\n` + (x.quote ? `\n> “${bareQuote(x.quote)}”\n>\n> ${x.quoteSource || ""}\n` : "") + (x.context ? `\n## The wider story\n\n${x.context}\n` : "") + (x.why ? `\n## Why it’s overlooked\n\n${x.why}\n` : "") +
+      `\n## Before you use it\n\n${x.verNote || ""}\n` + (x.sens ? `\nHandle with care: ${x.sens}\n` : "") + `\n## Sources\n\n${anSources(x).map(t => "- " + t).join("\n")}\n`; };
+  return list.map(one).join("\n---\n\n");
+}
+function anExport(kind, list) {
+  if (!list.length) return;
+  const name = list.length === 1 ? slug(list[0].title) : "pile-" + new Date().toLocaleDateString("sv-SE");
+  if (kind === "word") downloadBlob(name + ".docx", docxBuild(anWordBlocks(list))); else download(name + ".md", anMarkdown(list), "text/markdown");
+}
+
 /* ---------- anecdotes views ---------- */
 const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path class="st" d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const laneClass = x => "lane-" + (["Africa","Korea","Comparison"].includes(x.lane) ? x.lane : "Other");
-const linkify = t => String(t || "").split(/(https?:\/\/[^\s]+)/).map((x, i) => i % 2 ? `<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(x.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>` : esc(x)).join("");
+const linkify = t => urlParts(t).map((x, i) => i % 2 ? `<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(x.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>` : esc(x)).join("");
 /* Splits long blocks at sentence ends for reading. The words never change. */
 function anParas(t) {
   const out = [];
@@ -761,7 +809,7 @@ function viewAnecdotes() {
 function viewPile() {
   if (!S.an || !S.an.length) return anMissing("Pile");
   const l = pileList(); S.anOrder = l.map(x => x.id);
-  return `<h1>Pile</h1><p class="muted">${l.length ? "Starred for future development, newest first. Unstar one to send it back to Anecdotes." : "Your pile is empty. Star an anecdote and it moves here."}</p>${l.map(anRow).join("")}`;
+  return `<h1>Pile</h1><p class="muted">${l.length ? "Starred for future development, newest first. Unstar one to send it back to Anecdotes." : "Your pile is empty. Star an anecdote and it moves here."}</p>${l.length ? `<div class="row" style="margin:0 0 8px"><button type="button" class="primary" data-an-dl="word">Download all as Word</button><button type="button" data-an-dl="md">Download all as Markdown</button></div>` : ""}${l.map(x => anRow(x) + `<div class="row an-dl"><button type="button" data-an-dl="word" data-id="${esc(x.id)}" aria-label="Download ${esc(x.title)} as Word">Word</button><button type="button" data-an-dl="md" data-id="${esc(x.id)}" aria-label="Download ${esc(x.title)} as Markdown">Markdown</button></div>`).join("")}`;
 }
 function viewAnecdote() {
   const x = anGet(S.id); if (!x) return `<p class="empty">That anecdote isn't in the bank.</p>`;
@@ -790,6 +838,7 @@ function anClick(e) {
   if (d.anOpen) anOpen(d.anOpen);
   else if (d.anNext) anOpen(d.anNext, true);
   else if (d.anStar) { togglePile(d.anStar); anRefresh(); }
+  else if (d.anDl) anExport(d.anDl, d.id ? [anGet(d.id)] : pileList());
   else if ("anBack" in d) history.back();
   else if ("anMore" in d) { f.n += 30; anRows(); }
   else if (d.anLane) { f.lane = d.anLane; f.n = 30; document.querySelectorAll("[data-an-lane]").forEach(c => c.setAttribute("aria-pressed", c === b)); anRows(); }
